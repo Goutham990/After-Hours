@@ -1,0 +1,2809 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>After Hours — The Evolution of Global Nightlife &amp; Urban Soundscapes (1970–2026)</title>
+  <meta name="description" content="An interactive scrollytelling visual essay exploring how tempo, venue density, and dominant frequencies reshaped nightlife across New York, London, Berlin, Tokyo, and Mumbai." />
+  <style>
+    :root {
+      --bg: #0b0c10;
+      --bg-elevated: #12141b;
+      --bg-card: #171a23;
+      --bg-glass: rgba(11, 12, 16, 0.86);
+      --border: rgba(244, 241, 234, 0.11);
+      --border-strong: rgba(244, 241, 234, 0.22);
+      --ink: #f4f1ea;
+      --ink-soft: #d1cdc4;
+      --ink-muted: #989dab;
+      --ink-dim: #6e7485;
+
+      /* Accessible high-contrast city accent palette */
+      --ny: #ff7052;
+      --london: #f4c95d;
+      --berlin: #5ce1e6;
+      --tokyo: #d68cff;
+      --mumbai: #4ade80;
+      --accent: #ff7052;
+
+      /* Editorial type stacks (zero external dependency, instant render) */
+      --font-serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, "Times New Roman", serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --spring: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background:
+        radial-gradient(ellipse 90% 50% at 20% 0%, rgba(255, 112, 82, 0.08), transparent 60%),
+        radial-gradient(ellipse 70% 45% at 85% 15%, rgba(92, 225, 230, 0.07), transparent 55%),
+        var(--bg);
+      color: var(--ink);
+      overflow-x: clip;
+      line-height: 1.68;
+    }
+
+    /* Focus visibility for accessibility */
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* Top Reading Progress Bar */
+    .progress-track {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.05);
+      z-index: 100;
+      pointer-events: none;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--ny), var(--london), var(--berlin), var(--tokyo), var(--mumbai));
+      transition: width 120ms linear;
+    }
+
+    /* Minimal Masthead */
+    .masthead {
+      position: fixed;
+      top: 3px;
+      left: 0;
+      right: 0;
+      z-index: 90;
+      height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 clamp(16px, 3vw, 36px);
+      background: rgba(11, 12, 16, 0.78);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-serif);
+      font-size: 1rem;
+      letter-spacing: 0.01em;
+      color: var(--ink);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .brand-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--accent);
+      box-shadow: 0 0 12px var(--accent);
+      transition: background 400ms var(--spring), box-shadow 400ms var(--spring);
+    }
+
+    .masthead-meta {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      font-family: var(--font-mono);
+    }
+
+    .masthead-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--ink-soft);
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      cursor: pointer;
+      transition: border-color 200ms ease, background 200ms ease, color 200ms ease;
+    }
+
+    .masthead-pill:hover {
+      border-color: var(--border-strong);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--ink);
+    }
+
+    .masthead-pill.is-playing {
+      border-color: var(--accent);
+      color: var(--ink);
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    /* Hero Section */
+    .hero {
+      min-height: 92vh;
+      padding: 112px clamp(20px, 5vw, 64px) 64px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hero-bg-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      opacity: 0.55;
+    }
+
+    .hero-inner {
+      position: relative;
+      z-index: 2;
+      max-width: 820px;
+    }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin-bottom: 18px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .eyebrow::before, .eyebrow::after {
+      content: "";
+      width: 24px;
+      height: 1px;
+      background: var(--border-strong);
+    }
+
+    h1.hero-title {
+      font-family: var(--font-serif);
+      font-weight: 500;
+      font-size: clamp(2.5rem, 6.2vw, 4.9rem);
+      line-height: 1.06;
+      letter-spacing: -0.02em;
+      margin: 0 0 22px;
+      color: var(--ink);
+    }
+
+    h1.hero-title em {
+      font-style: italic;
+      color: #ffbfa8;
+      font-weight: 400;
+    }
+
+    .hero-deck {
+      font-size: clamp(1.02rem, 1.8vw, 1.24rem);
+      line-height: 1.62;
+      color: var(--ink-soft);
+      max-width: 640px;
+      margin: 0 auto 30px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 40px;
+    }
+
+    .btn-primary, .btn-secondary {
+      appearance: none;
+      border-radius: 999px;
+      padding: 12px 22px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      font-family: var(--font-sans);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      transition: transform 200ms var(--spring), background 200ms ease, border-color 200ms ease;
+    }
+
+    .btn-primary {
+      background: var(--ink);
+      color: #0b0c10;
+      border: 1px solid var(--ink);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      background: #ffffff;
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--ink);
+      border: 1px solid var(--border-strong);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.1);
+      transform: translateY(-1px);
+    }
+
+    .hero-cities {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px 20px;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--ink-muted);
+    }
+
+    .city-legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .city-swatch {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .scroll-cue {
+      position: absolute;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-dim);
+      z-index: 2;
+    }
+
+    /* Main Split-Screen Scrollytelling Layout */
+    .scrolly-layout {
+      display: grid;
+      grid-template-columns: minmax(340px, 43%) minmax(0, 57%);
+      align-items: start;
+      max-width: 1520px;
+      margin: 0 auto;
+      position: relative;
+    }
+
+    /* Narrative Column */
+    .narrative-col {
+      padding: 40px clamp(20px, 4vw, 52px) 120px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .chapter {
+      min-height: 82vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 48px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      opacity: 0.56;
+      transform: translateY(10px);
+      transition: opacity 450ms var(--spring), transform 450ms var(--spring);
+    }
+
+    .chapter.is-active {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .chapter:last-child {
+      border-bottom: none;
+    }
+
+    .chapter-card {
+      background: rgba(18, 20, 27, 0.72);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: clamp(22px, 3vw, 34px);
+      transition: border-color 350ms var(--spring), background 350ms var(--spring);
+    }
+
+    .chapter.is-active .chapter-card {
+      border-color: var(--border-strong);
+      background: rgba(21, 24, 33, 0.9);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+    }
+
+    .chapter-kicker {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .chapter-era-badge {
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: var(--ink);
+    }
+
+    .chapter h2 {
+      font-family: var(--font-serif);
+      font-weight: 500;
+      font-size: clamp(1.65rem, 2.5vw, 2.3rem);
+      line-height: 1.15;
+      letter-spacing: -0.015em;
+      margin: 0 0 16px;
+      color: var(--ink);
+    }
+
+    .chapter p {
+      font-size: 0.98rem;
+      line-height: 1.72;
+      color: var(--ink-soft);
+      margin: 0 0 16px;
+    }
+
+    .chapter p:last-of-type {
+      margin-bottom: 20px;
+    }
+
+    .chapter-pull {
+      border-left: 2px solid var(--accent);
+      padding-left: 14px;
+      margin: 18px 0 20px;
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 1.05rem;
+      line-height: 1.5;
+      color: var(--ink);
+    }
+
+    .chapter-stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin: 18px 0 20px;
+    }
+
+    .mini-stat {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+    }
+
+    .mini-stat-label {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+      margin-bottom: 3px;
+    }
+
+    .mini-stat-value {
+      font-family: var(--font-mono);
+      font-size: 1.02rem;
+      font-weight: 600;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .inline-audio-btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 9px 15px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border-strong);
+      color: var(--ink);
+      font-size: 0.83rem;
+      font-family: var(--font-sans);
+      cursor: pointer;
+      transition: background 200ms ease, border-color 200ms ease, transform 200ms var(--spring);
+    }
+
+    .inline-audio-btn:hover {
+      background: rgba(255, 255, 255, 0.12);
+      transform: translateY(-1px);
+    }
+
+    .inline-audio-btn.is-playing {
+      border-color: var(--accent);
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .play-tri {
+      width: 0;
+      height: 0;
+      border-top: 5px solid transparent;
+      border-bottom: 5px solid transparent;
+      border-left: 8px solid currentColor;
+      display: inline-block;
+    }
+
+    .stop-sq {
+      width: 8px;
+      height: 8px;
+      background: currentColor;
+      display: inline-block;
+      border-radius: 1px;
+    }
+
+    .chapter-cities-hint {
+      margin-left: 10px;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--ink-dim);
+    }
+
+    /* Sticky Interactive Data Stage */
+    .stage-col {
+      position: sticky;
+      top: 55px;
+      height: calc(100vh - 55px);
+      padding: 18px clamp(16px, 2.5vw, 32px) 18px 8px;
+      display: flex;
+      flex-direction: column;
+      z-index: 10;
+    }
+
+    .stage-shell {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Stage Top Controls */
+    .stage-header {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .stage-title-group {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .stage-year-big {
+      font-family: var(--font-serif);
+      font-size: 1.55rem;
+      font-weight: 500;
+      line-height: 1;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stage-scene-label {
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      color: var(--ink-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mode-pills {
+      display: inline-flex;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .mode-pill {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 180ms ease, color 180ms ease;
+      white-space: nowrap;
+    }
+
+    .mode-pill:hover {
+      color: var(--ink);
+    }
+
+    .mode-pill.is-active {
+      background: var(--ink);
+      color: #0b0c10;
+      font-weight: 600;
+    }
+
+    /* City Filter Row */
+    .city-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 16px;
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .city-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .city-chip {
+      appearance: none;
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--ink-soft);
+      font-family: var(--font-sans);
+      font-size: 0.77rem;
+      cursor: pointer;
+      transition: border-color 180ms ease, background 180ms ease, color 180ms ease, transform 180ms var(--spring);
+    }
+
+    .city-chip:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--ink);
+    }
+
+    .city-chip.is-active {
+      border-color: var(--chip-color, var(--ink));
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    /* Canvas Visualization Area */
+    .canvas-wrap {
+      position: relative;
+      flex: 1;
+      min-height: 220px;
+      background:
+        radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.025), transparent 65%),
+        #0c0e14;
+      overflow: hidden;
+    }
+
+    #stageCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .canvas-overlay-caption {
+      position: absolute;
+      top: 12px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
+      gap: 10px;
+    }
+
+    .canvas-mode-tag {
+      font-family: var(--font-mono);
+      font-size: 0.67rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      background: rgba(11, 12, 16, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+
+    .canvas-note {
+      font-family: var(--font-sans);
+      font-size: 0.75rem;
+      color: var(--ink-soft);
+      background: rgba(11, 12, 16, 0.74);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 4px 10px;
+      border-radius: 6px;
+      max-width: 260px;
+      text-align: right;
+    }
+
+    /* Stage Live Metrics Strip */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .kpi-cell {
+      padding: 9px 14px;
+      border-right: 1px solid var(--border);
+    }
+
+    .kpi-cell:last-child {
+      border-right: none;
+    }
+
+    .kpi-label {
+      font-family: var(--font-mono);
+      font-size: 0.63rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      display: block;
+    }
+
+    .kpi-val {
+      font-family: var(--font-mono);
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-unit {
+      font-size: 0.7rem;
+      color: var(--ink-dim);
+      font-weight: 400;
+      margin-left: 2px;
+    }
+
+    /* Timeline Scrubber Bar */
+    .scrubber-panel {
+      padding: 10px 16px;
+      background: rgba(11, 12, 16, 0.55);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .scrubber-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .timeline-play-btn {
+      appearance: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1px solid var(--border-strong);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex: 0 0 auto;
+      transition: background 180ms ease, border-color 180ms ease;
+    }
+
+    .timeline-play-btn:hover {
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .scrubber-input-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    input[type="range"].year-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"].year-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid var(--ink);
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+      cursor: grab;
+      transition: transform 150ms var(--spring);
+    }
+
+    input[type="range"].year-slider::-webkit-slider-thumb:active {
+      cursor: grabbing;
+      transform: scale(1.18);
+    }
+
+    input[type="range"].year-slider::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid var(--ink);
+      cursor: grab;
+    }
+
+    .decade-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.63rem;
+      color: var(--ink-dim);
+      padding: 0 2px;
+    }
+
+    .decade-tick {
+      cursor: pointer;
+      background: none;
+      border: none;
+      color: inherit;
+      font: inherit;
+      padding: 0;
+    }
+
+    .decade-tick:hover {
+      color: var(--ink);
+    }
+
+    /* Embedded Web Audio Soundboard */
+    .audio-deck {
+      padding: 10px 16px 12px;
+      background: #101218;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .audio-deck-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .audio-transport {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .audio-play-btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--accent);
+      background: rgba(255, 112, 82, 0.14);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 180ms ease, transform 180ms var(--spring);
+      white-space: nowrap;
+    }
+
+    .audio-play-btn:hover {
+      background: rgba(255, 112, 82, 0.24);
+      transform: translateY(-1px);
+    }
+
+    .audio-play-btn.is-playing {
+      background: var(--accent);
+      color: #0b0c10;
+    }
+
+    .audio-now-playing {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.25;
+      min-width: 0;
+    }
+
+    .audio-track-name {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .audio-track-sub {
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      color: var(--ink-muted);
+    }
+
+    .audio-controls-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .vol-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      color: var(--ink-muted);
+    }
+
+    input[type="range"].vol-slider {
+      width: 64px;
+      height: 4px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .step-strip {
+      display: grid;
+      grid-template-columns: repeat(16, minmax(0, 1fr));
+      gap: 3px;
+    }
+
+    .step-dot {
+      height: 6px;
+      border-radius: 2px;
+      background: rgba(255, 255, 255, 0.08);
+      transition: background 90ms ease, transform 90ms ease;
+    }
+
+    .step-dot.is-beat {
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    .step-dot.is-active {
+      background: var(--accent);
+      transform: scaleY(1.4);
+      box-shadow: 0 0 8px var(--accent);
+    }
+
+    .era-audio-pills {
+      display: flex;
+      gap: 5px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .era-audio-pills::-webkit-scrollbar {
+      display: none;
+    }
+
+    .era-pill {
+      appearance: none;
+      flex: 0 0 auto;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--ink-muted);
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      cursor: pointer;
+      transition: all 160ms ease;
+    }
+
+    .era-pill:hover {
+      color: var(--ink);
+      border-color: var(--border-strong);
+    }
+
+    .era-pill.is-active {
+      color: var(--ink);
+      border-color: var(--accent);
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    /* Comparative Snapshot Table & Methodology Footer */
+    .closing-section {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 64px clamp(20px, 5vw, 48px) 96px;
+      border-top: 1px solid var(--border);
+    }
+
+    .closing-section h2 {
+      font-family: var(--font-serif);
+      font-weight: 500;
+      font-size: clamp(1.8rem, 3vw, 2.5rem);
+      margin: 0 0 10px;
+      letter-spacing: -0.015em;
+    }
+
+    .closing-lead {
+      color: var(--ink-soft);
+      max-width: 720px;
+      margin: 0 0 28px;
+      font-size: 0.98rem;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--bg-elevated);
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 640px;
+      font-size: 0.88rem;
+    }
+
+    .data-table th, .data-table td {
+      padding: 13px 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .data-table th {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      background: rgba(255, 255, 255, 0.025);
+    }
+
+    .data-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .data-table td.num {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .method-note {
+      margin-top: 28px;
+      padding: 18px 22px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.025);
+      font-size: 0.86rem;
+      color: var(--ink-muted);
+      line-height: 1.65;
+    }
+
+    .method-note strong {
+      color: var(--ink-soft);
+    }
+
+    /* Mobile / Tablet Stacked Sticky Stage */
+    @media (max-width: 980px) {
+      .scrolly-layout {
+        display: flex;
+        flex-direction: column-reverse;
+      }
+
+      .stage-col {
+        position: sticky;
+        top: 55px;
+        height: auto;
+        width: 100%;
+        padding: 8px 12px 10px;
+        background: rgba(11, 12, 16, 0.94);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--border);
+        z-index: 50;
+      }
+
+      .stage-shell {
+        border-radius: var(--radius-md);
+      }
+
+      .canvas-wrap {
+        height: 185px;
+        min-height: 185px;
+        flex: none;
+      }
+
+      .canvas-note {
+        display: none;
+      }
+
+      .kpi-strip {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+
+      .kpi-cell {
+        padding: 6px 8px;
+      }
+
+      .kpi-val {
+        font-size: 0.86rem;
+      }
+
+      .scrubber-panel {
+        padding: 7px 12px;
+      }
+
+      .audio-deck {
+        padding: 7px 12px 9px;
+      }
+
+      .era-audio-pills, .step-strip {
+        display: none;
+      }
+
+      .narrative-col {
+        padding: 20px 16px 80px;
+      }
+
+      .chapter {
+        min-height: auto;
+        padding: 24px 0;
+        opacity: 0.85;
+        transform: none;
+      }
+
+      .chapter-stats-row {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .masthead-meta .hide-sm {
+        display: none;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .chapter-stats-row {
+        grid-template-columns: 1fr 1fr;
+      }
+      .kpi-val {
+        font-size: 0.78rem;
+      }
+      .vol-wrap {
+        display: none;
+      }
+      .mode-pills {
+        overflow-x: auto;
+        max-width: 100%;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .chapter { transition: none; opacity: 1; transform: none; }
+      .progress-fill { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="progress-track" aria-hidden="true">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+
+  <header class="masthead">
+    <a class="brand" href="#top">
+      <span class="brand-dot" id="brandDot"></span>
+      <span>After Hours</span>
+    </a>
+    <div class="masthead-meta">
+      <span class="hide-sm">1970–2026 · 5 CITIES</span>
+      <button type="button" class="masthead-pill" id="mastheadAudioBtn" aria-label="Toggle synthesized audio preview">
+        <span class="play-tri" id="mastheadAudioIcon"></span>
+        <span id="mastheadAudioText">Sound Off</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero -->
+    <section class="hero" aria-labelledby="heroTitle">
+      <canvas class="hero-bg-canvas" id="heroCanvas" aria-hidden="true"></canvas>
+      <div class="hero-inner">
+        <div class="eyebrow">Interactive Visual Essay · Sound &amp; Urbanism</div>
+        <h1 class="hero-title" id="heroTitle">
+          The Evolution of Global Nightlife &amp; <em>Urban Soundscapes</em>
+        </h1>
+        <p class="hero-deck">
+          From warm rotary-mixed Manhattan lofts in 1970 to sub-bass bunkers in Berlin, pirate rooftops in London, hi-fi listening bars in Tokyo, and monsoon-lit warehouses in Mumbai—scroll through 56 years of shifting tempo, venue density, and dominant frequency.
+        </p>
+        <div class="hero-actions">
+          <a href="#story" class="btn-primary">Begin Scrolling Essay</a>
+          <button type="button" class="btn-secondary" id="heroListenBtn">
+            <span class="play-tri"></span>
+            <span>Preview 1970s Soundscape</span>
+          </button>
+        </div>
+        <div class="hero-cities" aria-label="Featured cities">
+          <span class="city-legend-item"><span class="city-swatch" style="background: var(--ny)"></span>New York</span>
+          <span class="city-legend-item"><span class="city-swatch" style="background: var(--london)"></span>London</span>
+          <span class="city-legend-item"><span class="city-swatch" style="background: var(--berlin)"></span>Berlin</span>
+          <span class="city-legend-item"><span class="city-swatch" style="background: var(--tokyo)"></span>Tokyo</span>
+          <span class="city-legend-item"><span class="city-swatch" style="background: var(--mumbai)"></span>Mumbai</span>
+        </div>
+      </div>
+      <div class="scroll-cue" aria-hidden="true">Scroll to explore ↓</div>
+    </section>
+
+    <!-- Scrollytelling Split Stage -->
+    <div class="scrolly-layout" id="story">
+      <!-- Left Narrative Chapters -->
+      <div class="narrative-col" id="narrativeCol">
+        <article class="chapter is-active" data-chapter="0" data-year="1975" data-mode="spectrum" data-era="1970s" data-city="all">
+          <div class="chapter-card">
+            <div class="chapter-kicker">
+              <span>Chapter 01</span>
+              <span class="chapter-era-badge">1970–1979</span>
+            </div>
+            <h2>The Warm Pulse of Lofts &amp; Analog Rooms</h2>
+            <p>
+              Before clubs were concrete temples tuned for 35 Hz pressure waves, nightlife lived inside timber-floored lofts, basement jazz kissaten, and velvet discos. In New York, custom rotary mixers and Klipschorn speakers prized midrange warmth—the shimmer of live brass, strings, and open hi-hats hovering between <strong>112 and 122 BPM</strong>.
+            </p>
+            <p>
+              London’s Soho cellars leaned toward soul and rare groove, while Tokyo’s Shinjuku listening bars treated vinyl playback with near-architectural reverence. Even Mumbai’s late-night ballroom and discotheque circuits absorbed brassy Bollywood disco arrangements, stretching night curves past 01:30.
+            </p>
+            <blockquote class="chapter-pull">
+              “A good room in 1975 sounded like a living instrument—wood absorbing the harsh edge, bass staying buoyant around 95 Hz.”
+            </blockquote>
+            <div class="chapter-stats-row">
+              <div class="mini-stat">
+                <span class="mini-stat-label">Median Tempo</span>
+                <span class="mini-stat-value">116 BPM</span>
+              </div>
+              <div class="mini-stat">
+                <span class="mini-stat-label">Dominant Band</span>
+                <span class="mini-stat-value">92 Hz</span>
+              </div>
+              <div class="mini-stat">
+                <span class="mini-stat-label">Warmth Index</span>
+                <span class="mini-stat-value">0.88</span>
+              </div>
+            </div>
+            <button type="button" class="inline-audio-btn" data-play-era="1970s" data-play-year="1975">
+              <span class="play-tri"></span>
+              <span>Hear 1970s Loft Disco</span>
+            </button>
+            <span class="chapter-cities-hint">118 BPM · Warm 4/4</span>
+          </div>
+        </article>
+
+        <article class="chapter" data-chapter="1" data-year="1987" data-mode="radial" data-era="1980s" data-city="all">
+          <div class="chapter-card">
+            <div class="chapter-kicker">
+              <span>Chapter 02</span>
+              <span class="chapter-era-badge">1980–1989</span>
+            </div>
+            <h2>Machines Take the Floor</h2>
+            <p>
+              In the early eighties, affordable Japanese hardware—drum machines and monosynths—rewrote urban rhythm. Human drummers gave way to rigid <strong>16-step quantization</strong>. New York’s Paradise Garage and post-disco clubs sharpened the low end; London’s Shoom and pirate transmitters embraced resonant squelching basslines.
+            </p>
+            <p>
+              By 1989, the fall of the Berlin Wall unlocked abandoned power stations, boiler rooms, and banks. Suddenly, tempo wasn’t just danceable—it was spatial. Concrete walls doubled reverberation decay, nudging global nightlife faster and cooler in tone.
+            </p>
+            <div class="chapter-stats-row">
+              <div class="mini-stat">
+                <span class="mini-stat-label">Median Tempo</span>
+                <span class="mini-stat-value">123 BPM</span>
+              </div>
+              <div class="mini-stat">
+                <span class="mini-stat-label">Dominant Band</span>
+                <span class="mini-stat-value">74 Hz</span>
+              </div>
+              <div class="mini-stat">
+                <span class="mini-stat-label">Grid Precision</span>
+                <span class="mini-stat-value">16-Step</span>
+              </div>
+            </div>
+            <button type="button" class="inline-audio-btn" data-play-era="1980s" data-play-year="1987">
+              <span class="play-tri"></span>
+              <span>Hear 1980s Acid &amp; Synth</span>
+            </button>
+            <span class="chapter-cities-hint">124 BPM · Resonant 303</span>
+          </div>
+        </article>
+
+        <article class="chapter" data-chapter="2" data-year="1995" data-mode="density" data-era="1990s" data-city="all">
+          <div class="chapter-card">
+            <div class="chapter-kicker">
+              <span>Chapter 03</span>
+              <span class="chapter-era-badge">1990–1999</span>
+            </div>
+            <h2>Warehouses, Pirate Signals &amp; Tempo Divergence</h2>
+            <p>
+              The 1990s fractured the global dancefloor into wildly divergent speeds. London sped past <strong>160 BPM</strong> with jungle and drum &amp; bass beamed off tower-block aerials, while Berlin anchored hypnotically around <strong>132–138 BPM</strong> inside cavernous techno vaults.
+            </p>
+            <p>
+              Tokyo’s Shibuya district surged in micro-venue density—dozens of 60-capacity basements tucked inside single office blocks—while Mumbai absorbed coastal psychedelic trance and early urban lounge culture along Colaba and Bandra, expanding South Asia’s nocturnal map.
+            </p>
+            <blockquote class="chapter-pull">
+              “For the first time, two cities five hours apart by air could share a crowd culture separated by 40 beats per minute.”
+            </blockquote>
+            <div class="chapter-stats-row">
+              <div class="mini-stat">
+                <span class="mini-stat-label">BPM Spread</span>
+                <span class="mini-stat-value">124–162</span>
+              </div>
+              <div class="mini-stat">
+                <span class="mini-stat-label">Peak City Density</span>
+                <span class="mini-stat-value">Tokyo 78</span>
+              </div>
+              <div class="mini-stat">
+                <span class="mini-stat-label">Late Peak</span>
+                <span class="mini-stat-value">04:30</span>
+              </div>
+            </div>
+            <button type="button" class="inline-audio-btn" data-play-era="1990s" data-play-year="1995">
+              <span class="play-tri"></span>
+              <span>Hear 1990s Warehouse Techno</span>
+            </button>
+            <span class="chapter-cities-hint">136 BPM · Bunker Kick</span>
+          </div>
+        </article>
+
+        <article class="chapter" data-chapter="3" data-year="2007" data-mode="frequency" data-era="2000s" data-city="all">
+          <div class="chapter-card">
+            <div class="chapter-kicker">
+              <span>Chapter 04</span>
+              <span class="chapter-era-badge">2000–2009</span>
+            </div>
+            <h2>The Architecture of Sub-Bass</h2>
+            <p>
+              Instead of playing faster, the 2000s sank lower. Custom folded-horn stacks and digital DSP limiters turned dancefloors into visceral chambers centered around <strong>48 to 58 Hz</strong>. South London’s dubstep felt cavernous at half-time 140 BPM; Berlin’s minimal techno stripped away melody until only micro-clicks and physical air pressure remained.
+            </p>
+            <p>
+              Meanwhile, New York’s zoning crackdowns thinned Manhattan’s classic club density, pushing energy into Brooklyn lofts. Mumbai’s nascent indie and electronic rooms began wiring better PA systems into converted industrial pockets in Lower Parel and Kala Ghoda.
+            </p>
+            <div class="chapter-stats-row">
+              <div class="mini-stat">
+                <span class="mini-stat-label">Avg Sub Center</span>
+                <span class="mini-stat-value">54 Hz</span>
+              </div>
+              <div class="mini-stat">
+                <span class="mini-stat-label">Sub-Bass Share</span>
+                <span class="mini-stat-value">41%</span>
+              </div>
+              <div class="mini-stat">
+                <span class="mini-stat-label">Berlin Peak</span>
+                <span class="mini-stat-value">06:00</span>
+              </div>
+            </div>
+            <button type="button" class="inline-audio-btn" data-play-era="2000s" data-play-year="2007">
+              <span class="play-tri"></span>
+              <span>Hear 2000s Sub-Bass &amp; Minimal</span>
+            </button>
+            <span class="chapter-cities-hint">140/70 Half-Time · Deep Sub</span>
+          </div>
+        </article>
+
+        <article class="chapter" data-chapter="4" data-year="2016" data-mode="timeline" data-era="2010s" data-city="all">
+          <div class="chapter-card">
+            <div class="chapter-kicker">
+              <span>Chapter 05</span>
+              <span class="chapter-era-badge">2010–2019</span>
+            </div>
+            <h2>Rooftops, Streaming &amp; the Great Convergence</h2>
+            <p>
+              As streaming playlists globalized listening habits, nightlife’s wild regional BPM gaps narrowed. Big-room festivals, rooftop cocktail lounges, and boiler-room live streams pulled disparate cities toward a polished <strong>122–128 BPM</strong> corridor engineered for phone speakers and stadium rigs alike.
+            </p>
+            <p>
+              Mumbai experienced its sharpest venue-density surge of the half-century as craft lounges, terrace clubs, and underground gig rooms flourished. Tokyo doubled down on ultra-intimate audiophile bars—counter-programming algorithmic homogeneity with analog craft.
+            </p>
+            <div class="chapter-stats-row">
+              <div class="mini-stat">
+                <span class="mini-stat-label">Global Mean</span>
+                <span class="mini-stat-value">126 BPM</span>
+              </div>
+              <div class="mini-stat">
+                <span class="mini-stat-label">Mumbai Growth</span>
+                <span class="mini-stat-value">+118%</span>
+              </div>
+              <div class="mini-stat">
+                <span class="mini-stat-label">Loudness Peak</span>
+                <span class="mini-stat-value">High</span>
+              </div>
+            </div>
+            <button type="button" class="inline-audio-btn" data-play-era="2010s" data-play-year="2016">
+              <span class="play-tri"></span>
+              <span>Hear 2010s Rooftop House</span>
+            </button>
+            <span class="chapter-cities-hint">126 BPM · Sidechain Pad</span>
+          </div>
+        </article>
+
+        <article class="chapter" data-chapter="5" data-year="2026" data-mode="atlas" data-era="2020s" data-city="all">
+          <div class="chapter-card">
+            <div class="chapter-kicker">
+              <span>Chapter 06</span>
+              <span class="chapter-era-badge">2020–2026</span>
+            </div>
+            <h2>Hybrid Rooms &amp; Post-Club Realism</h2>
+            <p>
+              After the silence of 2020, nightlife rebuilt smaller, warmer, and more deliberate. Acoustic treatment returned to the foreground: hi-fi listening rooms in Tokyo and London, daytime coffee-and-vinyl sessions, and cross-border diaspora club sounds blending gqom, UK garage, jungle, and South Asian percussion in Mumbai and East London.
+            </p>
+            <p>
+              Notice the curve between 2020 and 2026 on the stage: <strong>peak hours crept earlier</strong> in several cities even as tempo climbed playfully back toward 130–138 BPM. Scrub the timeline yourself or isolate any city to inspect five decades of sonic drift.
+            </p>
+            <div class="chapter-stats-row">
+              <div class="mini-stat">
+                <span class="mini-stat-label">2026 Mean</span>
+                <span class="mini-stat-value">132 BPM</span>
+              </div>
+              <div class="mini-stat">
+                <span class="mini-stat-label">Dominant Band</span>
+                <span class="mini-stat-value">63 Hz</span>
+              </div>
+              <div class="mini-stat">
+                <span class="mini-stat-label">Warmth Rebound</span>
+                <span class="mini-stat-value">0.72</span>
+              </div>
+            </div>
+            <button type="button" class="inline-audio-btn" data-play-era="2020s" data-play-year="2026">
+              <span class="play-tri"></span>
+              <span>Hear 2020s Hybrid Club</span>
+            </button>
+            <span class="chapter-cities-hint">133 BPM · Polyrhythmic</span>
+          </div>
+        </article>
+      </div>
+
+      <!-- Right Sticky Interactive Data Stage -->
+      <aside class="stage-col" aria-label="Interactive nightlife soundscape visualization">
+        <div class="stage-shell">
+          <!-- Stage Header -->
+          <div class="stage-header">
+            <div class="stage-title-group">
+              <span class="stage-year-big" id="stageYear">1975</span>
+              <span class="stage-scene-label" id="stageSceneLabel">All Cities · Loft Disco &amp; Analog Rooms</span>
+            </div>
+            <div class="mode-pills" role="tablist" aria-label="Visualization lens">
+              <button type="button" class="mode-pill is-active" data-mode="auto" role="tab" aria-selected="true">Auto</button>
+              <button type="button" class="mode-pill" data-mode="spectrum" role="tab" aria-selected="false">Spectrum</button>
+              <button type="button" class="mode-pill" data-mode="radial" role="tab" aria-selected="false">Rhythm</button>
+              <button type="button" class="mode-pill" data-mode="density" role="tab" aria-selected="false">Density</button>
+              <button type="button" class="mode-pill" data-mode="timeline" role="tab" aria-selected="false">Curves</button>
+            </div>
+          </div>
+
+          <!-- City Filter Bar -->
+          <div class="city-bar" role="group" aria-label="Filter by city">
+            <button type="button" class="city-chip is-active" data-city="all" style="--chip-color: #f4f1ea">
+              <span class="city-swatch" style="background: linear-gradient(135deg, var(--ny), var(--berlin), var(--mumbai))"></span>
+              All Cities
+            </button>
+            <button type="button" class="city-chip" data-city="ny" style="--chip-color: var(--ny)">
+              <span class="city-swatch" style="background: var(--ny)"></span>
+              New York
+            </button>
+            <button type="button" class="city-chip" data-city="london" style="--chip-color: var(--london)">
+              <span class="city-swatch" style="background: var(--london)"></span>
+              London
+            </button>
+            <button type="button" class="city-chip" data-city="berlin" style="--chip-color: var(--berlin)">
+              <span class="city-swatch" style="background: var(--berlin)"></span>
+              Berlin
+            </button>
+            <button type="button" class="city-chip" data-city="tokyo" style="--chip-color: var(--tokyo)">
+              <span class="city-swatch" style="background: var(--tokyo)"></span>
+              Tokyo
+            </button>
+            <button type="button" class="city-chip" data-city="mumbai" style="--chip-color: var(--mumbai)">
+              <span class="city-swatch" style="background: var(--mumbai)"></span>
+              Mumbai
+            </button>
+          </div>
+
+          <!-- HTML5 Canvas Visualization -->
+          <div class="canvas-wrap">
+            <canvas id="stageCanvas" aria-label="Interactive visualization of tempo, venue density, and dominant frequency"></canvas>
+            <div class="canvas-overlay-caption">
+              <span class="canvas-mode-tag" id="canvasModeTag">Harmonic Spectrum</span>
+              <span class="canvas-note" id="canvasNote">Warm analog midrange peaks around 92 Hz</span>
+            </div>
+          </div>
+
+          <!-- Live Readout Strip -->
+          <div class="kpi-strip">
+            <div class="kpi-cell">
+              <span class="kpi-label">Tempo</span>
+              <span class="kpi-val" id="kpiBpm">116<span class="kpi-unit">BPM</span></span>
+            </div>
+            <div class="kpi-cell">
+              <span class="kpi-label">Density</span>
+              <span class="kpi-val" id="kpiDensity">38<span class="kpi-unit">/10km²</span></span>
+            </div>
+            <div class="kpi-cell">
+              <span class="kpi-label">Dom. Freq</span>
+              <span class="kpi-val" id="kpiFreq">92<span class="kpi-unit">Hz</span></span>
+            </div>
+            <div class="kpi-cell">
+              <span class="kpi-label">Peak Hour</span>
+              <span class="kpi-val" id="kpiPeak">01:30</span>
+            </div>
+          </div>
+
+          <!-- Timeline Scrubber -->
+          <div class="scrubber-panel">
+            <div class="scrubber-top">
+              <button type="button" class="timeline-play-btn" id="timelinePlayBtn" title="Play timeline 1970 to 2026" aria-label="Play timeline">
+                <span class="play-tri" id="timelinePlayIcon" style="margin-left: 2px;"></span>
+              </button>
+              <div class="scrubber-input-wrap">
+                <input type="range" class="year-slider" id="yearSlider" min="1970" max="2026" step="1" value="1975" aria-label="Scrub year between 1970 and 2026" />
+                <div class="decade-ticks">
+                  <button type="button" class="decade-tick" data-jump="1970">1970</button>
+                  <button type="button" class="decade-tick" data-jump="1980">1980</button>
+                  <button type="button" class="decade-tick" data-jump="1990">1990</button>
+                  <button type="button" class="decade-tick" data-jump="2000">2000</button>
+                  <button type="button" class="decade-tick" data-jump="2010">2010</button>
+                  <button type="button" class="decade-tick" data-jump="2020">2020</button>
+                  <button type="button" class="decade-tick" data-jump="2026">2026</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Synthesized Web Audio Soundboard -->
+          <div class="audio-deck">
+            <div class="audio-deck-row">
+              <div class="audio-transport">
+                <button type="button" class="audio-play-btn" id="audioPlayBtn" aria-label="Play synthesized era loop">
+                  <span class="play-tri" id="audioPlayIcon"></span>
+                  <span id="audioPlayLabel">Play Synth</span>
+                </button>
+                <div class="audio-now-playing">
+                  <span class="audio-track-name" id="audioTrackName">1970s · Loft Disco Groove</span>
+                  <span class="audio-track-sub" id="audioTrackSub">Web Audio API · 116 BPM · All Cities</span>
+                </div>
+              </div>
+              <div class="audio-controls-right">
+                <label class="vol-wrap" for="volSlider">
+                  VOL
+                  <input type="range" class="vol-slider" id="volSlider" min="0" max="1" step="0.02" value="0.6" aria-label="Master audio volume" />
+                </label>
+              </div>
+            </div>
+
+            <div class="step-strip" id="stepStrip" aria-hidden="true"></div>
+
+            <div class="era-audio-pills" role="group" aria-label="Select soundscape era">
+              <button type="button" class="era-pill is-active" data-era="1970s">70s Disco</button>
+              <button type="button" class="era-pill" data-era="1980s">80s Acid</button>
+              <button type="button" class="era-pill" data-era="1990s">90s Rave</button>
+              <button type="button" class="era-pill" data-era="2000s">00s Sub</button>
+              <button type="button" class="era-pill" data-era="2010s">10s House</button>
+              <button type="button" class="era-pill" data-era="2020s">20s Hybrid</button>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Closing Snapshot Table & Methodology -->
+    <section class="closing-section" aria-labelledby="snapshotTitle">
+      <h2 id="snapshotTitle">Snapshot at <span id="tableYearHeading">1975</span>: Five Cities Side by Side</h2>
+      <p class="closing-lead">
+        This table updates live with your timeline scrubber above, comparing tempo, indexed venue density, dominant frequency center, and acoustic warmth across all five cities.
+      </p>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>City</th>
+              <th>Era Micro-Scene</th>
+              <th>Tempo (BPM)</th>
+              <th>Venue Density</th>
+              <th>Dom. Freq</th>
+              <th>Peak Hour</th>
+            </tr>
+          </thead>
+          <tbody id="snapshotTableBody"></tbody>
+        </table>
+      </div>
+      <div class="method-note">
+        <strong>Editorial Note &amp; Audio Engine:</strong> Data series across 1970–2026 are illustrative composite editorial indices constructed to reflect well-documented historical shifts in urban nightlife culture—including analog disco tempo ranges, 1990s UK breakbeat acceleration, Berlin’s concrete sub-bass architecture, Tokyo’s high-density micro-bars, and Mumbai’s post-2010 lounge/warehouse expansion—rather than raw municipal licensing counts. All audio previews are synthesized live in your browser using the native Web Audio API (zero external audio files). Keyboard shortcuts: <code>Space</code> toggles audio, <code>←</code>/<code>→</code> scrub years.
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      "use strict";
+
+      /* ---------------------------------------------------------------
+         1. EMBEDDED EDITORIAL DATASET (1970–2026, 5 Global Cities)
+         --------------------------------------------------------------- */
+      const CITIES = {
+        ny: { id: "ny", name: "New York", short: "NYC", color: "#ff7052", lat: 40.7, lon: -74.0 },
+        london: { id: "london", name: "London", short: "LDN", color: "#f4c95d", lat: 51.5, lon: -0.1 },
+        berlin: { id: "berlin", name: "Berlin", short: "BER", color: "#5ce1e6", lat: 52.5, lon: 13.4 },
+        tokyo: { id: "tokyo", name: "Tokyo", short: "TYO", color: "#d68cff", lat: 35.7, lon: 139.7 },
+        mumbai: { id: "mumbai", name: "Mumbai", short: "BOM", color: "#4ade80", lat: 19.1, lon: 72.9 }
+      };
+      const CITY_ORDER = ["ny", "london", "berlin", "tokyo", "mumbai"];
+      const FREQ_BANDS = ["30Hz", "60Hz", "120Hz", "250Hz", "500Hz", "1.5k", "4k", "10k"];
+
+      // Anchored milestone years interpolated smoothly for any year 1970..2026
+      const NIGHTLIFE_DATA = {
+        ny: [
+          { year: 1970, bpm: 112, density: 44, freq: 102, sub: 0.24, peak: 1.0, warmth: 0.92, scene: "Loft Soul & Rotary Disco", note: "Timber floors, Klipschorn mids" },
+          { year: 1977, bpm: 120, density: 62, freq: 92, sub: 0.29, peak: 2.0, warmth: 0.86, scene: "Studio Disco & Boogie", note: "Orchestral strings meet 4/4 kick" },
+          { year: 1984, bpm: 118, density: 58, freq: 76, sub: 0.34, peak: 2.5, warmth: 0.68, scene: "Garage & Electro-Funk", note: "Drum machines enter downtown lofts" },
+          { year: 1993, bpm: 124, density: 54, freq: 68, sub: 0.37, peak: 3.5, warmth: 0.62, scene: "Vocal House & Ballroom", note: "Deep warmth across Manhattan & Queens" },
+          { year: 2002, bpm: 126, density: 41, freq: 62, sub: 0.39, peak: 3.0, warmth: 0.56, scene: "Electroclash & Deep House", note: "Zoning squeezes Manhattan, shifts to Brooklyn" },
+          { year: 2012, bpm: 124, density: 49, freq: 58, sub: 0.41, peak: 3.0, warmth: 0.53, scene: "Brooklyn Warehouse Revival", note: "Multi-room Bushwick sound systems" },
+          { year: 2020, bpm: 126, density: 28, freq: 60, sub: 0.38, peak: 0.5, warmth: 0.66, scene: "Rooftop & Open-Air Micro-Sets", note: "Pandemic pause reshapes late hours" },
+          { year: 2026, bpm: 132, density: 55, freq: 62, sub: 0.40, peak: 2.5, warmth: 0.72, scene: "Hi-Fi Lofts & Global House", note: "Audiophile bars & earlier peak times" }
+        ],
+        london: [
+          { year: 1970, bpm: 110, density: 38, freq: 108, sub: 0.22, peak: 0.5, warmth: 0.90, scene: "Soho Jazz-Funk & Rare Groove", note: "Basement cellars & sound-system dub" },
+          { year: 1979, bpm: 118, density: 45, freq: 94, sub: 0.27, peak: 1.5, warmth: 0.80, scene: "Blitz Synth & Post-Punk", note: "New Wave meets soul-boy weekender" },
+          { year: 1988, bpm: 124, density: 59, freq: 72, sub: 0.35, peak: 3.0, warmth: 0.58, scene: "Acid House & Pirate Radio", note: "Second Summer of Love warehouses" },
+          { year: 1995, bpm: 162, density: 70, freq: 64, sub: 0.43, peak: 4.5, warmth: 0.46, scene: "Jungle & Drum & Bass", note: "Tower-block pirate breaks hit 160+ BPM" },
+          { year: 2006, bpm: 140, density: 56, freq: 48, sub: 0.52, peak: 3.5, warmth: 0.44, scene: "Dubstep & Grime Half-Time", note: "Sub-50 Hz pressure shakes South London" },
+          { year: 2015, bpm: 128, density: 48, freq: 56, sub: 0.43, peak: 3.0, warmth: 0.52, scene: "UK Funky & East End Clubs", note: "License pressure lowers central density" },
+          { year: 2020, bpm: 130, density: 26, freq: 58, sub: 0.40, peak: 0.5, warmth: 0.64, scene: "Streaming Radio & Courtyard", note: "Community radio sustains scenes" },
+          { year: 2026, bpm: 136, density: 46, freq: 54, sub: 0.45, peak: 2.5, warmth: 0.68, scene: "Nu-Garage & Diaspora Breaks", note: "South Asian, Afro & UKG club fusion" }
+        ],
+        berlin: [
+          { year: 1970, bpm: 114, density: 30, freq: 100, sub: 0.25, peak: 1.5, warmth: 0.84, scene: "Krautrock & Late Cellars", note: "Motorik pulse & experimental tape loops" },
+          { year: 1982, bpm: 120, density: 36, freq: 80, sub: 0.31, peak: 2.5, warmth: 0.62, scene: "EBM & Industrial New Wave", note: "West Berlin squats & steel percussion" },
+          { year: 1989, bpm: 128, density: 52, freq: 68, sub: 0.39, peak: 4.5, warmth: 0.48, scene: "Mauerfall Bunker Techno", note: "Reunified ruins become open vaults" },
+          { year: 1995, bpm: 138, density: 68, freq: 60, sub: 0.44, peak: 5.5, warmth: 0.40, scene: "Tresor & Hard-Groove Techno", note: "Concrete reverb elongates sub tails" },
+          { year: 2005, bpm: 126, density: 74, freq: 52, sub: 0.49, peak: 6.0, warmth: 0.42, scene: "Minimal & Berghain Era", note: "Micro-clicks inside monumental stacks" },
+          { year: 2015, bpm: 129, density: 79, freq: 54, sub: 0.46, peak: 6.0, warmth: 0.46, scene: "Hypnotic Raw Techno", note: "48-hour weekend marathon rooms" },
+          { year: 2020, bpm: 131, density: 40, freq: 56, sub: 0.43, peak: 1.5, warmth: 0.56, scene: "Garden & Open-Air Pauses", note: "Späti & park listening rituals" },
+          { year: 2026, bpm: 139, density: 72, freq: 55, sub: 0.46, peak: 5.0, warmth: 0.54, scene: "Hardgroove & Trance Revival", note: "Faster bounce meets warmer analog synths" }
+        ],
+        tokyo: [
+          { year: 1970, bpm: 106, density: 56, freq: 112, sub: 0.20, peak: 0.5, warmth: 0.94, scene: "Shinjuku Jazz Kissaten", note: "Altec horn fidelity in tiny rooms" },
+          { year: 1979, bpm: 118, density: 64, freq: 90, sub: 0.27, peak: 1.5, warmth: 0.82, scene: "City Pop & Roppongi Disco", note: "Glossy studio bass & late taxis" },
+          { year: 1986, bpm: 121, density: 70, freq: 76, sub: 0.32, peak: 2.5, warmth: 0.68, scene: "Bubble-Era Mega-Clubs", note: "High-ceiling neon halls & synth-pop" },
+          { year: 1995, bpm: 128, density: 78, freq: 70, sub: 0.35, peak: 3.5, warmth: 0.66, scene: "Shibuya-Kei & Micro-Clubs", note: "Stacked 60-cap basements per block" },
+          { year: 2005, bpm: 125, density: 76, freq: 62, sub: 0.39, peak: 4.0, warmth: 0.64, scene: "Leftfield & Deep Tech", note: "Precision rotary booths in Aoyama" },
+          { year: 2015, bpm: 124, density: 82, freq: 66, sub: 0.37, peak: 3.5, warmth: 0.72, scene: "Audiophile Listening Bars", note: "Global benchmark for intimate hi-fi" },
+          { year: 2020, bpm: 122, density: 54, freq: 68, sub: 0.34, peak: 0.0, warmth: 0.78, scene: "Vinyl Cafes & Day Sets", note: "Compact bars preserve warm acoustics" },
+          { year: 2026, bpm: 129, density: 85, freq: 64, sub: 0.38, peak: 3.0, warmth: 0.80, scene: "Neo-Kissaten & Bass Rooms", note: "Highest micro-venue density worldwide" }
+        ],
+        mumbai: [
+          { year: 1970, bpm: 112, density: 18, freq: 118, sub: 0.19, peak: 0.5, warmth: 0.90, scene: "Ballroom & Brass Discotheques", note: "Marine Drive & hotel lounges" },
+          { year: 1979, bpm: 122, density: 22, freq: 98, sub: 0.25, peak: 1.0, warmth: 0.84, scene: "Bollywood Disco Golden Era", note: "Analog strings meet punchy bass guitar" },
+          { year: 1988, bpm: 124, density: 24, freq: 84, sub: 0.30, peak: 1.5, warmth: 0.70, scene: "Synth-Pop & Club Remixes", note: "Early cassette remix culture" },
+          { year: 1996, bpm: 136, density: 28, freq: 72, sub: 0.34, peak: 2.0, warmth: 0.56, scene: "Goa Trance Spillover", note: "Coastal psytrance echoes into city rooms" },
+          { year: 2006, bpm: 128, density: 34, freq: 66, sub: 0.36, peak: 1.5, warmth: 0.52, scene: "Lower Parel Lounge Boom", note: "Converted mill districts spark indie & house" },
+          { year: 2016, bpm: 125, density: 58, freq: 60, sub: 0.41, peak: 2.0, warmth: 0.56, scene: "Terrace Clubs & Underground", note: "Sharpest venue-density growth of the era" },
+          { year: 2020, bpm: 126, density: 31, freq: 62, sub: 0.38, peak: 0.0, warmth: 0.65, scene: "Home Streams & Courtyard", note: "Independent collectives migrate online" },
+          { year: 2026, bpm: 130, density: 66, freq: 58, sub: 0.43, peak: 2.0, warmth: 0.70, scene: "Indo-Bass & Vinyl Listening", note: "Bandra hi-fi bars & warehouse nights" }
+        ]
+      };
+
+      const ERA_PRESETS = {
+        "1970s": { title: "Loft Disco Groove", year: 1975, baseBpm: 118, cutoff: 1400, subGain: 0.36, style: "disco" },
+        "1980s": { title: "Acid & Synth Pulse", year: 1987, baseBpm: 124, cutoff: 900, subGain: 0.42, style: "acid" },
+        "1990s": { title: "Warehouse Techno", year: 1995, baseBpm: 136, cutoff: 760, subGain: 0.48, style: "rave" },
+        "2000s": { title: "Sub-Bass & Minimal", year: 2007, baseBpm: 140, cutoff: 420, subGain: 0.62, style: "dubstep" },
+        "2010s": { title: "Rooftop House Pad", year: 2016, baseBpm: 126, cutoff: 2100, subGain: 0.44, style: "house" },
+        "2020s": { title: "Hybrid Polyrhythm", year: 2026, baseBpm: 133, cutoff: 1250, subGain: 0.50, style: "hybrid" }
+      };
+
+      function getEraForYear(year) {
+        if (year < 1980) return "1970s";
+        if (year < 1990) return "1980s";
+        if (year < 2000) return "1990s";
+        if (year < 2010) return "2000s";
+        if (year < 2020) return "2010s";
+        return "2020s";
+      }
+
+      function interpolateCity(cityId, year) {
+        const series = NIGHTLIFE_DATA[cityId];
+        if (year <= series[0].year) return { ...series[0] };
+        if (year >= series[series.length - 1].year) return { ...series[series.length - 1] };
+        for (let i = 0; i < series.length - 1; i++) {
+          const a = series[i];
+          const b = series[i + 1];
+          if (year >= a.year && year <= b.year) {
+            const t = (year - a.year) / (b.year - a.year);
+            const s = t * t * (3 - 2 * t); // smoothstep
+            const pick = t < 0.5 ? a : b;
+            return {
+              year,
+              bpm: a.bpm + (b.bpm - a.bpm) * s,
+              density: a.density + (b.density - a.density) * s,
+              freq: a.freq + (b.freq - a.freq) * s,
+              sub: a.sub + (b.sub - a.sub) * s,
+              peak: a.peak + (b.peak - a.peak) * s,
+              warmth: a.warmth + (b.warmth - a.warmth) * s,
+              scene: pick.scene,
+              note: pick.note
+            };
+          }
+        }
+        return { ...series[0] };
+      }
+
+      function getAggregate(year, cityFilter) {
+        if (cityFilter !== "all") {
+          return interpolateCity(cityFilter, year);
+        }
+        const vals = CITY_ORDER.map((id) => interpolateCity(id, year));
+        const avg = (k) => vals.reduce((sum, v) => sum + v[k], 0) / vals.length;
+        const era = getEraForYear(year);
+        return {
+          year,
+          bpm: avg("bpm"),
+          density: avg("density"),
+          freq: avg("freq"),
+          sub: avg("sub"),
+          peak: avg("peak"),
+          warmth: avg("warmth"),
+          scene: ERA_PRESETS[era].title,
+          note: "Composite across 5 global nightlife capitals"
+        };
+      }
+
+      function computeBands(point) {
+        // Derive an 8-band spectral energy profile from dominant freq, sub ratio & warmth
+        const subBoost = point.sub * 1.45;
+        const midWarm = point.warmth * 0.9;
+        const bright = (1 - point.warmth) * 0.72 + 0.25;
+        const centerShift = (115 - point.freq) / 70; // higher = lower bass peak
+        return [
+          clamp(0.28 + subBoost * 0.52 + centerShift * 0.16, 0.12, 1),
+          clamp(0.42 + subBoost * 0.45 + centerShift * 0.12, 0.18, 1),
+          clamp(0.50 + midWarm * 0.36, 0.2, 1),
+          clamp(0.36 + midWarm * 0.44, 0.18, 0.95),
+          clamp(0.28 + midWarm * 0.34, 0.15, 0.88),
+          clamp(0.24 + bright * 0.34, 0.14, 0.86),
+          clamp(0.20 + bright * 0.40, 0.12, 0.88),
+          clamp(0.14 + bright * 0.36, 0.08, 0.82)
+        ];
+      }
+
+      function formatPeakHour(h) {
+        const norm = ((h % 24) + 24) % 24;
+        const hh = Math.floor(norm);
+        const mm = Math.round((norm - hh) * 60);
+        const finalH = mm === 60 ? (hh + 1) % 24 : hh;
+        const finalM = mm === 60 ? 0 : mm;
+        return String(finalH).padStart(2, "0") + ":" + String(finalM).padStart(2, "0");
+      }
+
+      function clamp(v, min, max) {
+        return Math.max(min, Math.min(max, v));
+      }
+
+      /* ---------------------------------------------------------------
+         2. APPLICATION STATE & SPRING PHYSICS
+         --------------------------------------------------------------- */
+      const state = {
+        year: 1975,
+        city: "all",
+        mode: "auto",
+        activeChapterMode: "spectrum",
+        era: "1970s",
+        timelinePlaying: false,
+        timelineTimer: null,
+        audioPlaying: false,
+        audioEra: "1970s",
+        audioStep: -1,
+        volume: 0.6,
+        reducedMotion: window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      };
+
+      // Smooth spring-interpolated visual readouts
+      const spring = {
+        year: 1975,
+        bpm: 116,
+        density: 38,
+        freq: 92,
+        sub: 0.25,
+        warmth: 0.88,
+        bands: [0.45, 0.58, 0.82, 0.75, 0.60, 0.42, 0.35, 0.28],
+        phase: 0
+      };
+
+      function getActiveVisualMode() {
+        if (state.mode !== "auto") return state.mode;
+        if (state.activeChapterMode === "frequency") return "spectrum";
+        if (state.activeChapterMode === "atlas") return "radial";
+        return state.activeChapterMode;
+      }
+
+      function getActiveAccent() {
+        return state.city === "all" ? "#ff7052" : CITIES[state.city].color;
+      }
+
+      /* ---------------------------------------------------------------
+         3. ZERO-DEPENDENCY WEB AUDIO API SYNTHESIZER
+         --------------------------------------------------------------- */
+      class NightlifeSynth {
+        constructor() {
+          this.ctx = null;
+          this.master = null;
+          this.analyser = null;
+          this.noiseBuf = null;
+          this.timer = null;
+          this.step = 0;
+          this.isPlaying = false;
+          this.freqData = new Uint8Array(64);
+        }
+
+        ensureContext() {
+          if (this.ctx) {
+            if (this.ctx.state === "suspended") this.ctx.resume();
+            return;
+          }
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          this.ctx = new AC();
+          this.master = this.ctx.createGain();
+          this.master.gain.value = state.volume * 0.65;
+          this.analyser = this.ctx.createAnalyser();
+          this.analyser.fftSize = 128;
+          this.analyser.smoothingTimeConstant = 0.82;
+          this.freqData = new Uint8Array(this.analyser.frequencyBinCount);
+          this.master.connect(this.analyser);
+          this.analyser.connect(this.ctx.destination);
+
+          // Pre-build short noise buffer for hi-hats, claps & vinyl crackle
+          const len = this.ctx.sampleRate * 0.35;
+          this.noiseBuf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+          const data = this.noiseBuf.getChannelData(0);
+          for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+        }
+
+        setVolume(v) {
+          if (this.master && this.ctx) {
+            this.master.gain.setTargetAtTime(v * 0.65, this.ctx.currentTime, 0.04);
+          }
+        }
+
+        start() {
+          this.ensureContext();
+          if (!this.ctx) return;
+          if (this.isPlaying) this.stop();
+          this.isPlaying = true;
+          this.step = 0;
+          this.tick();
+        }
+
+        stop() {
+          this.isPlaying = false;
+          if (this.timer) {
+            clearTimeout(this.timer);
+            this.timer = null;
+          }
+          state.audioStep = -1;
+          updateStepStrip(-1);
+        }
+
+        getLiveEnergy() {
+          if (!this.isPlaying || !this.analyser) return 0;
+          this.analyser.getByteFrequencyData(this.freqData);
+          let sum = 0;
+          for (let i = 0; i < 12; i++) sum += this.freqData[i];
+          return sum / (12 * 255);
+        }
+
+        getLiveBands() {
+          if (!this.isPlaying || !this.analyser) return null;
+          this.analyser.getByteFrequencyData(this.freqData);
+          const out = [];
+          for (let b = 0; b < 8; b++) {
+            const idx = Math.min(this.freqData.length - 1, Math.floor(b * 3.5));
+            out.push(this.freqData[idx] / 255);
+          }
+          return out;
+        }
+
+        tick() {
+          if (!this.isPlaying || !this.ctx) return;
+          const preset = ERA_PRESETS[state.audioEra] || ERA_PRESETS["1970s"];
+          const cityPoint = getAggregate(state.year, state.city);
+          const bpm = Math.round(clamp((preset.baseBpm * 0.55) + (cityPoint.bpm * 0.45), 98, 165));
+          const stepMs = (60 / bpm / 4) * 1000;
+          const now = this.ctx.currentTime + 0.01;
+          const s = this.step % 16;
+
+          state.audioStep = s;
+          updateStepStrip(s);
+          this.triggerStep(s, now, preset, state.city);
+
+          this.step = (this.step + 1) % 16;
+          this.timer = setTimeout(() => this.tick(), stepMs);
+        }
+
+        triggerKick(t, pitchStart = 140, pitchEnd = 44, dur = 0.28, gainVal = 0.85) {
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(pitchStart, t);
+          osc.frequency.exponentialRampToValueAtTime(pitchEnd, t + 0.085);
+          g.gain.setValueAtTime(gainVal, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+          osc.connect(g);
+          g.connect(this.master);
+          osc.start(t);
+          osc.stop(t + dur + 0.02);
+        }
+
+        triggerHat(t, dur = 0.05, gainVal = 0.16, freq = 8200) {
+          const src = this.ctx.createBufferSource();
+          src.buffer = this.noiseBuf;
+          const hp = this.ctx.createBiquadFilter();
+          hp.type = "highpass";
+          hp.frequency.setValueAtTime(freq, t);
+          const g = this.ctx.createGain();
+          g.gain.setValueAtTime(gainVal, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+          src.connect(hp);
+          hp.connect(g);
+          g.connect(this.master);
+          src.start(t);
+          src.stop(t + dur + 0.02);
+        }
+
+        triggerSnare(t, gainVal = 0.25, dur = 0.13) {
+          const src = this.ctx.createBufferSource();
+          src.buffer = this.noiseBuf;
+          const bp = this.ctx.createBiquadFilter();
+          bp.type = "bandpass";
+          bp.frequency.setValueAtTime(1900, t);
+          bp.Q.value = 1.2;
+          const g = this.ctx.createGain();
+          g.gain.setValueAtTime(gainVal, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+          src.connect(bp);
+          bp.connect(g);
+          g.connect(this.master);
+          src.start(t);
+          src.stop(t + dur + 0.02);
+        }
+
+        triggerBass(t, freq, type, dur, cutoff, q, gainVal) {
+          const osc = this.ctx.createOscillator();
+          const filter = this.ctx.createBiquadFilter();
+          const g = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, t);
+          filter.type = "lowpass";
+          filter.frequency.setValueAtTime(cutoff * 2.2, t);
+          filter.frequency.exponentialRampToValueAtTime(Math.max(80, cutoff * 0.45), t + dur);
+          filter.Q.value = q;
+          g.gain.setValueAtTime(gainVal, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+          osc.connect(filter);
+          filter.connect(g);
+          g.connect(this.master);
+          osc.start(t);
+          osc.stop(t + dur + 0.02);
+        }
+
+        triggerChordPad(t, freqs, dur, cutoff, gainVal) {
+          const filter = this.ctx.createBiquadFilter();
+          filter.type = "lowpass";
+          filter.frequency.setValueAtTime(cutoff, t);
+          const g = this.ctx.createGain();
+          g.gain.setValueAtTime(0.001, t);
+          g.gain.linearRampToValueAtTime(gainVal, t + 0.04);
+          g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+          filter.connect(g);
+          g.connect(this.master);
+
+          freqs.forEach((f) => {
+            const osc = this.ctx.createOscillator();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(f, t);
+            osc.connect(filter);
+            osc.start(t);
+            osc.stop(t + dur + 0.03);
+          });
+        }
+
+        triggerStep(s, t, preset, city) {
+          // Subtle city harmonic transpose for character
+          const shiftMap = { all: 1, ny: 1, london: 0.94, berlin: 0.89, tokyo: 1.06, mumbai: 1.12 };
+          const mult = shiftMap[city] || 1;
+          const style = preset.style;
+
+          if (style === "disco") {
+            if (s % 4 === 0) this.triggerKick(t, 128, 52, 0.25, 0.72);
+            if (s % 4 === 2) this.triggerHat(t, 0.14, 0.20, 6800);
+            else if (s % 2 === 0) this.triggerHat(t, 0.04, 0.08, 9000);
+            if (s === 4 || s === 12) this.triggerSnare(t, 0.22, 0.11);
+            const bassSeq = [110, 0, 110, 130.8, 0, 146.8, 130.8, 0, 98, 0, 98, 110, 0, 130.8, 110, 0];
+            if (bassSeq[s]) this.triggerBass(t, bassSeq[s] * mult, "triangle", 0.19, 680, 1.5, 0.34);
+            if (s === 0) this.triggerChordPad(t, [220 * mult, 261.6 * mult, 329.6 * mult, 392 * mult], 0.52, 1300, 0.11);
+            if (s === 8) this.triggerChordPad(t, [196 * mult, 246.9 * mult, 293.7 * mult, 349.2 * mult], 0.48, 1200, 0.10);
+          } else if (style === "acid") {
+            if (s % 4 === 0) this.triggerKick(t, 150, 46, 0.28, 0.85);
+            if (s === 4 || s === 12) this.triggerSnare(t, 0.28, 0.14);
+            if (s % 2 === 0) this.triggerHat(t, 0.045, 0.14, 8600);
+            const acid = [65.4, 65.4, 130.8, 0, 77.8, 0, 98, 130.8, 65.4, 0, 116.5, 77.8, 65.4, 130.8, 0, 98];
+            if (acid[s]) this.triggerBass(t, acid[s] * mult, "sawtooth", 0.16, 980, 8.5, 0.22);
+          } else if (style === "rave") {
+            if (s % 4 === 0) this.triggerKick(t, 165, 42, 0.30, 0.92);
+            if (s % 4 === 2) this.triggerHat(t, 0.09, 0.22, 9500);
+            if (s % 2 === 1) this.triggerHat(t, 0.03, 0.09, 10500);
+            if (s === 14 || s === 7) this.triggerSnare(t, 0.14, 0.08);
+            if (s === 0 || s === 6 || s === 10) this.triggerChordPad(t, [130.8 * mult, 155.6 * mult, 196 * mult], 0.22, 900, 0.14);
+            if (s % 4 === 2) this.triggerBass(t, 55 * mult, "sine", 0.20, 260, 1, 0.42);
+          } else if (style === "dubstep") {
+            // Half-time deep sub-bass feel
+            if (s === 0 || s === 10) this.triggerKick(t, 120, 38, 0.32, 0.88);
+            if (s === 8) this.triggerSnare(t, 0.36, 0.22);
+            if (s % 2 === 0) this.triggerHat(t, 0.035, 0.08, 7200);
+            if (s === 0 || s === 4 || s === 12) {
+              this.triggerBass(t, (s === 12 ? 49 : 41.2) * mult, "sine", 0.46, 220, 2, 0.56);
+            }
+            if (s === 6) this.triggerChordPad(t, [220 * mult, 261.6 * mult, 329.6 * mult], 0.36, 520, 0.08);
+          } else if (style === "house") {
+            if (s % 4 === 0) this.triggerKick(t, 145, 48, 0.26, 0.82);
+            if (s % 4 === 2) this.triggerHat(t, 0.11, 0.18, 9200);
+            if (s === 4 || s === 12) this.triggerSnare(t, 0.22, 0.10);
+            if (s === 0 || s === 8) {
+              const root = s === 0 ? 174.6 : 196;
+              this.triggerChordPad(t, [root * mult, root * 1.25 * mult, root * 1.5 * mult], 0.45, 1900, 0.11);
+            }
+            const bass = [87.3, 0, 87.3, 0, 0, 87.3, 103.8, 0, 98, 0, 98, 0, 0, 116.5, 98, 0];
+            if (bass[s]) this.triggerBass(t, bass[s] * mult, "triangle", 0.18, 760, 1.8, 0.36);
+          } else {
+            // 2020s hybrid polyrhythm
+            if (s === 0 || s === 4 || s === 8 || s === 12 || s === 14) this.triggerKick(t, 138, 46, 0.24, 0.78);
+            if (s === 3 || s === 6 || s === 11 || s === 15) this.triggerHat(t, 0.045, 0.15, 8400);
+            if (s === 4 || s === 12) this.triggerSnare(t, 0.18, 0.09);
+            const mel = [261.6, 0, 311.1, 0, 392, 0, 349.2, 0, 261.6, 0, 392, 0, 466.2, 0, 311.1, 0];
+            if (mel[s]) this.triggerChordPad(t, [mel[s] * mult], 0.18, 1750, 0.09);
+            if (s === 0 || s === 6 || s === 10) this.triggerBass(t, 58.3 * mult, "sine", 0.28, 340, 2, 0.44);
+          }
+        }
+      }
+
+      const synth = new NightlifeSynth();
+
+      /* ---------------------------------------------------------------
+         4. DOM REFERENCES
+         --------------------------------------------------------------- */
+      const progressFill = document.getElementById("progressFill");
+      const brandDot = document.getElementById("brandDot");
+      const stageCanvas = document.getElementById("stageCanvas");
+      const stageCtx = stageCanvas.getContext("2d");
+      const heroCanvas = document.getElementById("heroCanvas");
+      const heroCtx = heroCanvas.getContext("2d");
+
+      const stageYearEl = document.getElementById("stageYear");
+      const stageSceneLabelEl = document.getElementById("stageSceneLabel");
+      const canvasModeTagEl = document.getElementById("canvasModeTag");
+      const canvasNoteEl = document.getElementById("canvasNote");
+
+      const kpiBpmEl = document.getElementById("kpiBpm");
+      const kpiDensityEl = document.getElementById("kpiDensity");
+      const kpiFreqEl = document.getElementById("kpiFreq");
+      const kpiPeakEl = document.getElementById("kpiPeak");
+
+      const yearSlider = document.getElementById("yearSlider");
+      const timelinePlayBtn = document.getElementById("timelinePlayBtn");
+      const timelinePlayIcon = document.getElementById("timelinePlayIcon");
+
+      const audioPlayBtn = document.getElementById("audioPlayBtn");
+      const audioPlayIcon = document.getElementById("audioPlayIcon");
+      const audioPlayLabel = document.getElementById("audioPlayLabel");
+      const audioTrackName = document.getElementById("audioTrackName");
+      const audioTrackSub = document.getElementById("audioTrackSub");
+      const mastheadAudioBtn = document.getElementById("mastheadAudioBtn");
+      const mastheadAudioIcon = document.getElementById("mastheadAudioIcon");
+      const mastheadAudioText = document.getElementById("mastheadAudioText");
+      const volSlider = document.getElementById("volSlider");
+      const stepStrip = document.getElementById("stepStrip");
+      const heroListenBtn = document.getElementById("heroListenBtn");
+
+      const tableYearHeading = document.getElementById("tableYearHeading");
+      const snapshotTableBody = document.getElementById("snapshotTableBody");
+
+      // Build 16-step sequencer strip
+      for (let i = 0; i < 16; i++) {
+        const dot = document.createElement("div");
+        dot.className = "step-dot" + (i % 4 === 0 ? " is-beat" : "");
+        dot.dataset.step = String(i);
+        stepStrip.appendChild(dot);
+      }
+
+      function updateStepStrip(activeIdx) {
+        const dots = stepStrip.children;
+        for (let i = 0; i < dots.length; i++) {
+          dots[i].classList.toggle("is-active", i === activeIdx);
+        }
+      }
+
+      /* ---------------------------------------------------------------
+         5. CANVAS SIZING & HERO AMBIENT WAVE
+         --------------------------------------------------------------- */
+      function resizeCanvas(canvas, ctx) {
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) return { w: 0, h: 0 };
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const targetW = Math.round(rect.width * dpr);
+        const targetH = Math.round(rect.height * dpr);
+        if (canvas.width !== targetW || canvas.height !== targetH) {
+          canvas.width = targetW;
+          canvas.height = targetH;
+        }
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { w: rect.width, h: rect.height };
+      }
+
+      function drawHeroBackground(time) {
+        const { w, h } = resizeCanvas(heroCanvas, heroCtx);
+        if (!w || !h) return;
+        heroCtx.clearRect(0, 0, w, h);
+
+        const colors = [
+          "rgba(255, 112, 82, 0.22)",
+          "rgba(244, 201, 93, 0.16)",
+          "rgba(92, 225, 230, 0.18)",
+          "rgba(214, 140, 255, 0.16)",
+          "rgba(74, 222, 128, 0.15)"
+        ];
+
+        const t = state.reducedMotion ? 0 : time * 0.00055;
+        for (let c = 0; c < colors.length; c++) {
+          heroCtx.beginPath();
+          heroCtx.strokeStyle = colors[c];
+          heroCtx.lineWidth = 1.4;
+          const baseY = h * (0.34 + c * 0.085);
+          for (let x = 0; x <= w; x += 14) {
+            const nx = x / w;
+            const env = Math.sin(nx * Math.PI);
+            const y =
+              baseY +
+              Math.sin(nx * (6 + c * 1.4) + t * (1.2 + c * 0.28) + c) * (22 + c * 5) * env +
+              Math.cos(nx * 13 - t * 0.9 + c * 2) * 8 * env;
+            if (x === 0) heroCtx.moveTo(x, y);
+            else heroCtx.lineTo(x, y);
+          }
+          heroCtx.stroke();
+        }
+      }
+
+      /* ---------------------------------------------------------------
+         6. INTERACTIVE DATA STAGE RENDERERS (4 MODES + SPRING MOTION)
+         --------------------------------------------------------------- */
+      function drawSpectrumMode(ctx, w, h, target, accent, liveBands, t) {
+        const padX = Math.max(24, w * 0.07);
+        const padTop = 50;
+        const padBot = 36;
+        const innerW = w - padX * 2;
+        const innerH = h - padTop - padBot;
+        const bands = target.bands;
+        const barW = innerW / bands.length;
+
+        // Horizontal dB guide lines
+        ctx.strokeStyle = "rgba(255,255,255,0.06)";
+        ctx.lineWidth = 1;
+        for (let i = 0; i <= 4; i++) {
+          const gy = padTop + (innerH * i) / 4;
+          ctx.beginPath();
+          ctx.moveTo(padX, gy);
+          ctx.lineTo(w - padX, gy);
+          ctx.stroke();
+        }
+
+        // Faint overlay curves for other cities when "All Cities" selected
+        if (state.city === "all") {
+          CITY_ORDER.forEach((cid) => {
+            const cp = interpolateCity(cid, spring.year);
+            const cb = computeBands(cp);
+            ctx.beginPath();
+            ctx.strokeStyle = CITIES[cid].color + "66";
+            ctx.lineWidth = 1.6;
+            cb.forEach((val, i) => {
+              const x = padX + i * barW + barW * 0.5;
+              const y = padTop + innerH * (1 - val);
+              if (i === 0) ctx.moveTo(x, y);
+              else ctx.lineTo(x, y);
+            });
+            ctx.stroke();
+          });
+        }
+
+        // Main harmonic bars
+        for (let i = 0; i < bands.length; i++) {
+          const liveBoost = liveBands ? liveBands[i] * 0.35 : Math.sin(t * 2.2 + i * 0.65) * 0.025;
+          const v = clamp(bands[i] + liveBoost, 0.08, 1);
+          const bh = v * innerH;
+          const x = padX + i * barW + barW * 0.16;
+          const bw = barW * 0.68;
+          const y = padTop + innerH - bh;
+
+          const grad = ctx.createLinearGradient(0, y, 0, padTop + innerH);
+          grad.addColorStop(0, accent);
+          grad.addColorStop(1, accent + "22");
+
+          ctx.fillStyle = grad;
+          roundRect(ctx, x, y, bw, bh, 5);
+          ctx.fill();
+
+          // Peak cap dot
+          ctx.fillStyle = "#f4f1ea";
+          ctx.fillRect(x, y - 2, bw, 2.5);
+
+          // Frequency label
+          ctx.fillStyle = "rgba(244,241,234,0.62)";
+          ctx.font = "11px ui-monospace, SFMono-Regular, Menlo, monospace";
+          ctx.textAlign = "center";
+          ctx.fillText(FREQ_BANDS[i], x + bw / 2, h - 14);
+        }
+
+        // Dominant frequency vertical marker
+        const freqNorm = clamp((Math.log(spring.freq) - Math.log(30)) / (Math.log(10000) - Math.log(30)), 0.05, 0.95);
+        const mx = padX + innerW * freqNorm;
+        ctx.save();
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = "#f4f1eaa8";
+        ctx.beginPath();
+        ctx.moveTo(mx, padTop - 6);
+        ctx.lineTo(mx, padTop + innerH);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.fillStyle = "#f4f1ea";
+        ctx.font = "600 11px ui-monospace, SFMono-Regular, Menlo, monospace";
+        ctx.textAlign = mx > w * 0.72 ? "right" : "left";
+        ctx.fillText("Dominant " + Math.round(spring.freq) + " Hz", mx + (mx > w * 0.72 ? -8 : 8), padTop + 10);
+      }
+
+      function drawRadialMode(ctx, w, h, target, accent, liveEnergy, t) {
+        const cx = w * 0.5;
+        const cy = h * 0.53;
+        const maxR = Math.min(w, h) * 0.37;
+        const bpmPhase = (spring.phase % 1);
+        const pulse = (state.audioPlaying ? liveEnergy * 18 : Math.pow(1 - bpmPhase, 3) * 10);
+
+        // Ambient vinyl groove rings
+        for (let r = 0; r < 5; r++) {
+          ctx.beginPath();
+          ctx.arc(cx, cy, maxR * (0.38 + r * 0.155) + (r === 4 ? pulse * 0.35 : 0), 0, Math.PI * 2);
+          ctx.strokeStyle = r === 4 ? accent + "55" : "rgba(255,255,255,0.06)";
+          ctx.lineWidth = r === 4 ? 1.5 : 1;
+          ctx.stroke();
+        }
+
+        // City orbit nodes
+        const shownCities = state.city === "all" ? CITY_ORDER : [state.city];
+        shownCities.forEach((cid, idx) => {
+          const cp = interpolateCity(cid, spring.year);
+          const normBpm = clamp((cp.bpm - 100) / 68, 0.12, 1);
+          const orbitR = maxR * (0.40 + normBpm * 0.56);
+          const ang = -Math.PI / 2 + (idx / shownCities.length) * Math.PI * 2 + spring.phase * 0.18;
+          const x = cx + Math.cos(ang) * orbitR;
+          const y = cy + Math.sin(ang) * orbitR;
+          const dotR = 6 + (cp.density / 100) * 11;
+
+          ctx.beginPath();
+          ctx.arc(x, y, dotR + 4, 0, Math.PI * 2);
+          ctx.fillStyle = CITIES[cid].color + "26";
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.arc(x, y, dotR, 0, Math.PI * 2);
+          ctx.fillStyle = CITIES[cid].color;
+          ctx.fill();
+
+          ctx.fillStyle = "#f4f1ea";
+          ctx.font = "600 10px ui-monospace, SFMono-Regular, Menlo, monospace";
+          ctx.textAlign = "center";
+          ctx.fillText(CITIES[cid].short + " " + Math.round(cp.bpm), x, y - dotR - 7);
+        });
+
+        // 16-step rhythm ring around center
+        const ringR = maxR * 0.64;
+        for (let i = 0; i < 16; i++) {
+          const a = -Math.PI / 2 + (i / 16) * Math.PI * 2;
+          const isBeat = i % 4 === 0;
+          const isActive = state.audioPlaying
+            ? i === state.audioStep
+            : i === Math.floor((spring.phase * 4) % 16);
+          const len = isActive ? 14 : (isBeat ? 9 : 5);
+          ctx.beginPath();
+          ctx.moveTo(cx + Math.cos(a) * (ringR - len), cy + Math.sin(a) * (ringR - len));
+          ctx.lineTo(cx + Math.cos(a) * (ringR + (isActive ? 6 : 2)), cy + Math.sin(a) * (ringR + (isActive ? 6 : 2)));
+          ctx.strokeStyle = isActive ? accent : (isBeat ? "rgba(244,241,234,0.45)" : "rgba(244,241,234,0.16)");
+          ctx.lineWidth = isActive ? 3.2 : (isBeat ? 2 : 1.2);
+          ctx.lineCap = "round";
+          ctx.stroke();
+        }
+
+        // Center BPM readout disc
+        ctx.beginPath();
+        ctx.arc(cx, cy, maxR * 0.27 + pulse * 0.28, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(18,20,27,0.92)";
+        ctx.fill();
+        ctx.strokeStyle = accent;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.fillStyle = "#f4f1ea";
+        ctx.font = "500 " + Math.round(Math.max(18, maxR * 0.22)) + "px Georgia, serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(Math.round(spring.bpm), cx, cy - 4);
+
+        ctx.fillStyle = "rgba(244,241,234,0.62)";
+        ctx.font = "10px ui-monospace, SFMono-Regular, Menlo, monospace";
+        ctx.fillText("BPM", cx, cy + Math.max(12, maxR * 0.12));
+        ctx.textBaseline = "alphabetic";
+      }
+
+      function drawDensityMode(ctx, w, h, target, accent, liveEnergy) {
+        const padX = Math.max(46, w * 0.11);
+        const padTop = 52;
+        const padBot = 40;
+        const innerW = w - padX * 2;
+        const innerH = h - padTop - padBot;
+
+        // Axes: X = BPM (100..170), Y = Venue Density (10..95)
+        ctx.strokeStyle = "rgba(255,255,255,0.08)";
+        ctx.lineWidth = 1;
+        for (let i = 0; i <= 4; i++) {
+          const y = padTop + (innerH * i) / 4;
+          ctx.beginPath();
+          ctx.moveTo(padX, y);
+          ctx.lineTo(w - padX, y);
+          ctx.stroke();
+          const val = Math.round(95 - (i / 4) * 85);
+          ctx.fillStyle = "rgba(244,241,234,0.45)";
+          ctx.font = "10px ui-monospace, SFMono-Regular, Menlo, monospace";
+          ctx.textAlign = "right";
+          ctx.fillText(val, padX - 8, y + 3);
+        }
+
+        [105, 120, 135, 150, 165].forEach((bpmVal) => {
+          const x = padX + ((bpmVal - 100) / 70) * innerW;
+          ctx.beginPath();
+          ctx.moveTo(x, padTop);
+          ctx.lineTo(x, padTop + innerH);
+          ctx.strokeStyle = "rgba(255,255,255,0.04)";
+          ctx.stroke();
+          ctx.fillStyle = "rgba(244,241,234,0.45)";
+          ctx.font = "10px ui-monospace, SFMono-Regular, Menlo, monospace";
+          ctx.textAlign = "center";
+          ctx.fillText(bpmVal, x, h - 18);
+        });
+
+        ctx.fillStyle = "rgba(244,241,234,0.58)";
+        ctx.font = "10px ui-monospace, SFMono-Regular, Menlo, monospace";
+        ctx.textAlign = "center";
+        ctx.fillText("TEMPO (BPM)", w / 2, h - 4);
+
+        // Plot each city with historical comet trail
+        CITY_ORDER.forEach((cid) => {
+          const isFocus = state.city === "all" || state.city === cid;
+          const color = CITIES[cid].color;
+
+          // Trail from 1970 to current year
+          ctx.beginPath();
+          ctx.strokeStyle = isFocus ? color + "88" : "rgba(255,255,255,0.10)";
+          ctx.lineWidth = isFocus ? 2 : 1;
+          for (let yr = 1970; yr <= Math.round(spring.year); yr += 2) {
+            const p = interpolateCity(cid, yr);
+            const x = padX + clamp((p.bpm - 100) / 70, 0, 1) * innerW;
+            const y = padTop + clamp(1 - (p.density - 10) / 85, 0, 1) * innerH;
+            if (yr === 1970) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+
+          // Current position bubble (size = sub-bass weight)
+          const cur = interpolateCity(cid, spring.year);
+          const x = padX + clamp((cur.bpm - 100) / 70, 0, 1) * innerW;
+          const y = padTop + clamp(1 - (cur.density - 10) / 85, 0, 1) * innerH;
+          const r = (10 + cur.sub * 26) * (isFocus ? 1 : 0.72) + (state.audioPlaying && isFocus ? liveEnergy * 8 : 0);
+
+          ctx.beginPath();
+          ctx.arc(x, y, r, 0, Math.PI * 2);
+          ctx.fillStyle = isFocus ? color + "33" : "rgba(255,255,255,0.06)";
+          ctx.fill();
+          ctx.strokeStyle = isFocus ? color : "rgba(255,255,255,0.22)";
+          ctx.lineWidth = isFocus ? 2.2 : 1;
+          ctx.stroke();
+
+          ctx.fillStyle = isFocus ? "#f4f1ea" : "rgba(244,241,234,0.4)";
+          ctx.font = "600 11px -apple-system, BlinkMacSystemFont, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(CITIES[cid].name, x, y - r - 6);
+        });
+      }
+
+      function drawTimelineMode(ctx, w, h, target, accent) {
+        const padX = Math.max(46, w * 0.1);
+        const padTop = 52;
+        const padBot = 38;
+        const innerW = w - padX * 2;
+        const innerH = h - padTop - padBot;
+
+        // Horizontal tempo grid (100..170 BPM)
+        ctx.strokeStyle = "rgba(255,255,255,0.07)";
+        ctx.lineWidth = 1;
+        [105, 120, 135, 150, 165].forEach((bpmVal) => {
+          const y = padTop + (1 - (bpmVal - 100) / 70) * innerH;
+          ctx.beginPath();
+          ctx.moveTo(padX, y);
+          ctx.lineTo(w - padX, y);
+          ctx.stroke();
+          ctx.fillStyle = "rgba(244,241,234,0.45)";
+          ctx.font = "10px ui-monospace, SFMono-Regular, Menlo, monospace";
+          ctx.textAlign = "right";
+          ctx.fillText(bpmVal, padX - 8, y + 3);
+        });
+
+        [1970, 1980, 1990, 2000, 2010, 2020, 2026].forEach((yr) => {
+          const x = padX + ((yr - 1970) / 56) * innerW;
+          ctx.fillStyle = "rgba(244,241,234,0.48)";
+          ctx.font = "10px ui-monospace, SFMono-Regular, Menlo, monospace";
+          ctx.textAlign = "center";
+          ctx.fillText(yr, x, h - 14);
+        });
+
+        // Draw city BPM curves 1970..2026
+        CITY_ORDER.forEach((cid) => {
+          const isFocus = state.city === "all" || state.city === cid;
+          const color = CITIES[cid].color;
+          ctx.beginPath();
+          ctx.strokeStyle = isFocus ? color : "rgba(255,255,255,0.14)";
+          ctx.lineWidth = state.city === cid ? 3 : (isFocus ? 2 : 1.1);
+          for (let yr = 1970; yr <= 2026; yr += 1) {
+            const p = interpolateCity(cid, yr);
+            const x = padX + ((yr - 1970) / 56) * innerW;
+            const y = padTop + (1 - (p.bpm - 100) / 70) * innerH;
+            if (yr === 1970) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        });
+
+        // Vertical current year cursor
+        const cx = padX + ((spring.year - 1970) / 56) * innerW;
+        ctx.save();
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = "#f4f1eacc";
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(cx, padTop - 6);
+        ctx.lineTo(cx, padTop + innerH);
+        ctx.stroke();
+        ctx.restore();
+
+        // Active dots at cursor
+        CITY_ORDER.forEach((cid) => {
+          const isFocus = state.city === "all" || state.city === cid;
+          if (!isFocus) return;
+          const p = interpolateCity(cid, spring.year);
+          const y = padTop + (1 - (p.bpm - 100) / 70) * innerH;
+          ctx.beginPath();
+          ctx.arc(cx, y, state.city === cid ? 6 : 4.2, 0, Math.PI * 2);
+          ctx.fillStyle = CITIES[cid].color;
+          ctx.fill();
+          ctx.strokeStyle = "#0b0c10";
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        });
+      }
+
+      function roundRect(ctx, x, y, w, h, r) {
+        const rr = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + rr, y);
+        ctx.arcTo(x + w, y, x + w, y + h, rr);
+        ctx.arcTo(x + w, y + h, x, y + h, rr);
+        ctx.arcTo(x, y + h, x, y, rr);
+        ctx.arcTo(x, y, x + w, y, rr);
+        ctx.closePath();
+      }
+
+      /* ---------------------------------------------------------------
+         7. UI SYNCHRONIZATION & RENDER LOOP
+         --------------------------------------------------------------- */
+      function updateUI() {
+        const pt = getAggregate(state.year, state.city);
+        const accent = getActiveAccent();
+        document.documentElement.style.setProperty("--accent", accent);
+        brandDot.style.background = accent;
+        brandDot.style.boxShadow = `0 0 12px ${accent}`;
+
+        stageYearEl.textContent = String(state.year);
+        const cityLabel = state.city === "all" ? "All Cities" : CITIES[state.city].name;
+        stageSceneLabelEl.textContent = `${cityLabel} · ${pt.scene}`;
+
+        const mode = getActiveVisualMode();
+        const modeNames = {
+          spectrum: "Harmonic Spectrum",
+          radial: "16-Step Rhythm & Tempo",
+          density: "BPM × Venue Density",
+          timeline: "56-Year Tempo Curves"
+        };
+        canvasModeTagEl.textContent = modeNames[mode] || "Harmonic Spectrum";
+        canvasNoteEl.textContent = pt.note;
+
+        kpiBpmEl.innerHTML = `${Math.round(pt.bpm)}<span class="kpi-unit">BPM</span>`;
+        kpiDensityEl.innerHTML = `${Math.round(pt.density)}<span class="kpi-unit">/10km²</span>`;
+        kpiFreqEl.innerHTML = `${Math.round(pt.freq)}<span class="kpi-unit">Hz</span>`;
+        kpiPeakEl.textContent = formatPeakHour(pt.peak);
+
+        yearSlider.value = String(state.year);
+
+        const preset = ERA_PRESETS[state.audioEra];
+        audioTrackName.textContent = `${state.audioEra} · ${preset.title}`;
+        const effBpm = Math.round(clamp((preset.baseBpm * 0.55) + (pt.bpm * 0.45), 98, 165));
+        audioTrackSub.textContent = `Web Audio API · ${effBpm} BPM · ${cityLabel}`;
+
+        updateSnapshotTable();
+      }
+
+      function updateSnapshotTable() {
+        tableYearHeading.textContent = String(state.year);
+        snapshotTableBody.innerHTML = CITY_ORDER.map((cid) => {
+          const p = interpolateCity(cid, state.year);
+          const c = CITIES[cid];
+          const activeRow = state.city === cid ? ' style="background: rgba(255,255,255,0.05)"' : "";
+          return `
+            <tr${activeRow}>
+              <td><span class="city-swatch" style="background:${c.color};margin-right:8px;vertical-align:middle"></span>${c.name}</td>
+              <td>${p.scene}</td>
+              <td class="num">${Math.round(p.bpm)} BPM</td>
+              <td class="num">${Math.round(p.density)} / 10km²</td>
+              <td class="num">${Math.round(p.freq)} Hz</td>
+              <td class="num">${formatPeakHour(p.peak)}</td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      function syncAudioButtons() {
+        const playing = state.audioPlaying;
+        audioPlayBtn.classList.toggle("is-playing", playing);
+        audioPlayIcon.className = playing ? "stop-sq" : "play-tri";
+        audioPlayLabel.textContent = playing ? "Stop Synth" : "Play Synth";
+
+        mastheadAudioBtn.classList.toggle("is-playing", playing);
+        mastheadAudioIcon.className = playing ? "stop-sq" : "play-tri";
+        mastheadAudioText.textContent = playing ? `On · ${state.audioEra}` : "Sound Off";
+
+        document.querySelectorAll(".inline-audio-btn").forEach((btn) => {
+          const isThis = playing && btn.dataset.playEra === state.audioEra;
+          btn.classList.toggle("is-playing", isThis);
+          const icon = btn.querySelector("span:first-child");
+          if (icon) icon.className = isThis ? "stop-sq" : "play-tri";
+        });
+
+        document.querySelectorAll(".era-pill").forEach((pill) => {
+          pill.classList.toggle("is-active", pill.dataset.era === state.audioEra);
+        });
+      }
+
+      function toggleAudio(targetEra, targetYear) {
+        if (targetEra && targetEra !== state.audioEra) {
+          state.audioEra = targetEra;
+          if (typeof targetYear === "number") {
+            state.year = targetYear;
+          }
+          if (!state.audioPlaying) {
+            state.audioPlaying = true;
+            synth.start();
+          }
+          updateUI();
+          syncAudioButtons();
+          return;
+        }
+        state.audioPlaying = !state.audioPlaying;
+        if (state.audioPlaying) {
+          if (targetEra) state.audioEra = targetEra;
+          synth.start();
+        } else {
+          synth.stop();
+        }
+        syncAudioButtons();
+        updateUI();
+      }
+
+      let lastTime = performance.now();
+      function animate(now) {
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+
+        // Smooth spring convergence toward target data
+        const target = getAggregate(state.year, state.city);
+        const targetBands = computeBands(target);
+        const lerpRate = state.reducedMotion ? 1 : clamp(dt * 8.5, 0.05, 0.35);
+
+        spring.year += (target.year - spring.year) * lerpRate;
+        spring.bpm += (target.bpm - spring.bpm) * lerpRate;
+        spring.density += (target.density - spring.density) * lerpRate;
+        spring.freq += (target.freq - spring.freq) * lerpRate;
+        spring.sub += (target.sub - spring.sub) * lerpRate;
+        spring.warmth += (target.warmth - spring.warmth) * lerpRate;
+        for (let i = 0; i < 8; i++) {
+          spring.bands[i] += (targetBands[i] - spring.bands[i]) * lerpRate;
+        }
+        spring.phase += dt * (spring.bpm / 60);
+
+        drawHeroBackground(now);
+
+        const { w, h } = resizeCanvas(stageCanvas, stageCtx);
+        if (w && h) {
+          stageCtx.clearRect(0, 0, w, h);
+          const mode = getActiveVisualMode();
+          const accent = getActiveAccent();
+          const liveEnergy = synth.getLiveEnergy();
+          const liveBands = synth.getLiveBands();
+          const visualTarget = { ...target, bands: spring.bands };
+
+          if (mode === "spectrum") drawSpectrumMode(stageCtx, w, h, visualTarget, accent, liveBands, now * 0.001);
+          else if (mode === "radial") drawRadialMode(stageCtx, w, h, visualTarget, accent, liveEnergy, now * 0.001);
+          else if (mode === "density") drawDensityMode(stageCtx, w, h, visualTarget, accent, liveEnergy);
+          else drawTimelineMode(stageCtx, w, h, visualTarget, accent);
+        }
+
+        requestAnimationFrame(animate);
+      }
+
+      /* ---------------------------------------------------------------
+         8. EVENT LISTENERS & SCROLLYTELLING OBSERVER
+         --------------------------------------------------------------- */
+      // Chapter IntersectionObserver
+      const chapters = Array.from(document.querySelectorAll(".chapter"));
+      const observer = new IntersectionObserver(
+        (entries) => {
+          let best = null;
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              if (!best || entry.intersectionRatio > best.intersectionRatio) best = entry;
+            }
+          });
+          if (!best) return;
+          const el = best.target;
+          chapters.forEach((c) => c.classList.toggle("is-active", c === el));
+          const yr = Number(el.dataset.year);
+          const mode = el.dataset.mode;
+          const era = el.dataset.era;
+          if (!state.timelinePlaying) {
+            state.year = yr;
+            state.era = era;
+            if (!state.audioPlaying) state.audioEra = era;
+          }
+          state.activeChapterMode = mode;
+          syncAudioButtons();
+          updateUI();
+        },
+        { threshold: [0.35, 0.55, 0.75], rootMargin: "-15% 0px -25% 0px" }
+      );
+      chapters.forEach((c) => observer.observe(c));
+
+      // Reading progress bar
+      window.addEventListener("scroll", () => {
+        const docH = document.documentElement.scrollHeight - window.innerHeight;
+        const pct = docH > 0 ? clamp((window.scrollY / docH) * 100, 0, 100) : 0;
+        progressFill.style.width = pct.toFixed(1) + "%";
+      }, { passive: true });
+
+      // Mode pills
+      document.querySelectorAll(".mode-pill").forEach((pill) => {
+        pill.addEventListener("click", () => {
+          state.mode = pill.dataset.mode;
+          document.querySelectorAll(".mode-pill").forEach((p) => {
+            const act = p === pill;
+            p.classList.toggle("is-active", act);
+            p.setAttribute("aria-selected", String(act));
+          });
+          updateUI();
+        });
+      });
+
+      // City filter chips
+      document.querySelectorAll(".city-chip").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          state.city = chip.dataset.city;
+          document.querySelectorAll(".city-chip").forEach((c) => c.classList.toggle("is-active", c === chip));
+          updateUI();
+        });
+      });
+
+      // Year scrubber
+      yearSlider.addEventListener("input", () => {
+        state.year = Number(yearSlider.value);
+        state.era = getEraForYear(state.year);
+        if (!state.audioPlaying) state.audioEra = state.era;
+        syncAudioButtons();
+        updateUI();
+      });
+
+      // Decade tick buttons
+      document.querySelectorAll(".decade-tick").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.year = Number(btn.dataset.jump);
+          state.era = getEraForYear(state.year);
+          if (!state.audioPlaying) state.audioEra = state.era;
+          syncAudioButtons();
+          updateUI();
+        });
+      });
+
+      // Timeline auto-play toggle
+      timelinePlayBtn.addEventListener("click", () => {
+        state.timelinePlaying = !state.timelinePlaying;
+        timelinePlayIcon.className = state.timelinePlaying ? "stop-sq" : "play-tri";
+        timelinePlayIcon.style.marginLeft = state.timelinePlaying ? "0" : "2px";
+        if (state.timelinePlaying) {
+          if (state.year >= 2026) state.year = 1970;
+          state.timelineTimer = setInterval(() => {
+            if (state.year >= 2026) {
+              state.timelinePlaying = false;
+              clearInterval(state.timelineTimer);
+              timelinePlayIcon.className = "play-tri";
+              timelinePlayIcon.style.marginLeft = "2px";
+              return;
+            }
+            state.year += 1;
+            state.era = getEraForYear(state.year);
+            if (!state.audioPlaying) state.audioEra = state.era;
+            updateUI();
+          }, 190);
+        } else if (state.timelineTimer) {
+          clearInterval(state.timelineTimer);
+        }
+      });
+
+      // Audio controls
+      audioPlayBtn.addEventListener("click", () => toggleAudio(state.audioEra));
+      mastheadAudioBtn.addEventListener("click", () => toggleAudio(state.audioEra));
+      heroListenBtn.addEventListener("click", () => toggleAudio("1970s", 1975));
+
+      volSlider.addEventListener("input", () => {
+        state.volume = Number(volSlider.value);
+        synth.setVolume(state.volume);
+      });
+
+      document.querySelectorAll(".era-pill").forEach((pill) => {
+        pill.addEventListener("click", () => {
+          const era = pill.dataset.era;
+          state.audioEra = era;
+          state.year = ERA_PRESETS[era].year;
+          if (!state.audioPlaying) {
+            state.audioPlaying = true;
+            synth.start();
+          }
+          syncAudioButtons();
+          updateUI();
+        });
+      });
+
+      document.querySelectorAll(".inline-audio-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          toggleAudio(btn.dataset.playEra, Number(btn.dataset.playYear));
+        });
+      });
+
+      // Keyboard shortcuts (ignored when focused on sliders/inputs)
+      window.addEventListener("keydown", (e) => {
+        const tag = (e.target && e.target.tagName) || "";
+        if (tag === "INPUT" || tag === "TEXTAREA" || tag === "BUTTON") return;
+        if (e.code === "Space") {
+          e.preventDefault();
+          toggleAudio(state.audioEra);
+        } else if (e.key === "ArrowRight") {
+          state.year = clamp(state.year + 1, 1970, 2026);
+          state.era = getEraForYear(state.year);
+          updateUI();
+        } else if (e.key === "ArrowLeft") {
+          state.year = clamp(state.year - 1, 1970, 2026);
+          state.era = getEraForYear(state.year);
+          updateUI();
+        }
+      });
+
+      window.addEventListener("resize", () => {
+        resizeCanvas(stageCanvas, stageCtx);
+        resizeCanvas(heroCanvas, heroCtx);
+      });
+
+      // Initial render
+      updateUI();
+      syncAudioButtons();
+      requestAnimationFrame(animate);
+    })();
+  </script>
+</body>
+</html>
